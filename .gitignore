@@ -1,0 +1,8 @@
+*
+!.gitignore
+!index.html
+!sw.js
+!manifest.webmanifest
+!termin.ics
+!icon-192.png
+!apple-touch-icon.png

@@ -1,0 +1,30 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Kalender-Test</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kalender-Test">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>:root{color-scheme:light dark}*{box-sizing:border-box;touch-action:pan-x pan-y}body{font:17px/1.4 -apple-system,system-ui,sans-serif;margin:0;padding:calc(env(safe-area-inset-top) + 20px) 18px 40px}
+h1{font-size:24px;margin:0 0 6px}p{margin:0 0 14px}a.k,button{display:block;width:100%;min-height:52px;margin:12px 0;padding:13px 16px;border:0;border-radius:14px;background:#0a6cff;color:#fff;font-family:inherit;font-size:17px;font-weight:600;line-height:1.4;text-align:left;text-decoration:none}
+#lage{font-weight:600}#info{min-height:24px}</style></head><body>
+<h1>Kalender-Test</h1><p id="lage"></p><p>Tippe A bis E nacheinander an. Merke dir, bei welchen „Hinzufügen“ für den Kalender erscheint. Alle Termine sind erfunden.</p>
+<a class="k" id="a" href="termin.ics" target="_blank" rel="noopener">A · Fertige Datei</a>
+<button id="b">B · Termin direkt erzeugen</button>
+<button id="c">C · Teilen-Menü</button>
+<button id="d">D · Über Safari</button>
+<button id="e">E · Im selben Fenster</button>
+<p id="info" role="status"></p>
+<script>
+const $ = s => document.querySelector(s), info = t => $('#info').textContent = t;
+const ics = n => ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Kalender-Test//DE','METHOD:PUBLISH','BEGIN:VEVENT','UID:test-' + n + '-' + Date.now() + '@kalendertest','DTSTAMP:20261229T000000Z','DTSTART;VALUE=DATE:20270120','DTEND;VALUE=DATE:20270121','SUMMARY:Test ' + n + ' (kann gelöscht werden)','END:VEVENT','END:VCALENDAR',''].join('\r\n');
+const app = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+$('#lage').textContent = app ? '✓ Vom Home-Bildschirm geöffnet' : 'Bitte zuerst zum Home-Bildschirm hinzufügen und dort öffnen.';
+const blobAuf = n => { const u = URL.createObjectURL(new Blob([ics(n)], {type: 'text/calendar;charset=utf-8'})); location.href = u; };
+/* D landet hier in Safari: der Termin entsteht erst dort, hinter # steht nur das Kennzeichen */
+if(location.hash === '#safari'){ $('#lage').textContent = 'In Safari geöffnet'; info('Tippe jetzt auf den Knopf D.'); $('#d').textContent = 'D · Termin hinzufügen'; }
+const bereit = 'serviceWorker' in navigator ? navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).catch(() => null) : Promise.resolve(null);
+let swOk = false;
+bereit.then(r => { if(!r) return; const k = new MessageChannel(); k.port1.onmessage = () => { swOk = true; }; r.active.postMessage({ics: ics('B')}, [k.port2]); });
+$('#b').onclick = () => { if(!swOk) return info('B ist noch nicht bereit. Seite schließen und neu öffnen.'); location.href = 'sw-termin.ics'; };
+$('#c').onclick = async () => { const f = new File([ics('C')], 'termin.ics', {type: 'text/calendar'}); if(!navigator.canShare || !navigator.canShare({files: [f]})) return info('C geht auf diesem Gerät nicht.'); try{ await navigator.share({files: [f]}); }catch(e){ info(e.name === 'AbortError' ? 'C: Menü geschlossen.' : 'C: ' + e.name); } };
+$('#d').onclick = () => { if(location.hash === '#safari') return blobAuf('D'); location.href = location.href.replace(/^https:/, 'x-safari-https:').replace(/#.*$/, '') + '#safari'; };
+$('#e').onclick = () => blobAuf('E');
+</script></body></html>
