@@ -1,60 +1,40 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Kalender-Test</title>
+<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Mitteilungs-Test</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kalender-Test">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mitteilungs-Test">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-:root{color-scheme:light dark;--bg:#f2f2f7;--card:#fff;--text:#1c1c1e;--muted:#6e6e73;--line:#e5e5ea;--blue:#0a6cff}
-@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--text:#f2f2f7;--muted:#98989f;--line:#2c2c2e}}
+:root{color-scheme:light dark;--bg:#f2f2f7;--card:#fff;--text:#1c1c1e;--muted:#6e6e73;--blue:#0a6cff}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--text:#f2f2f7;--muted:#98989f}}
 *{box-sizing:border-box;touch-action:pan-x pan-y}
 body{font:17px/1.4 -apple-system,system-ui,sans-serif;margin:0;padding:calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 32px);background:var(--bg);color:var(--text)}
-h1{font-size:24px;margin:0 0 4px}h2{font-size:15px;color:var(--muted);margin:22px 4px 8px;font-weight:600}p{margin:0 0 12px}.m{color:var(--muted);font-size:15px}
-.card{background:var(--card);border-radius:14px;overflow:hidden}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;padding:6px 14px;border-top:1px solid var(--line)}.row:first-child{border-top:0}.row[hidden]{display:none}
-.row input:not([type=checkbox]),.row select{font:inherit;color:var(--text);background:var(--line);border:0;border-radius:9px;min-height:38px;padding:4px 10px;min-width:0;max-width:64%;-webkit-appearance:none;appearance:none;text-align:right}
-#titel{flex:1;max-width:none;text-align:left}input[type=checkbox]{width:28px;height:28px;accent-color:var(--blue)}
+h1{font-size:24px;margin:0 0 4px}p{margin:0 0 12px}.m{color:var(--muted);font-size:15px}
 button{display:block;width:100%;min-height:52px;margin:10px 0;padding:10px 16px;border:0;border-radius:14px;background:var(--blue);color:#fff;font-family:inherit;font-size:17px;font-weight:600;line-height:1.3;text-align:left}
-button small{display:block;font-weight:400;font-size:15px}#info{min-height:24px;margin-top:8px;font-weight:600}
+button:disabled{opacity:.45}#info{min-height:24px;margin-top:14px;font-weight:600}
 </style></head><body>
-<h1>In den Kalender</h1><p class="m" id="lage"></p>
-<div class="card">
-<label class="row"><span>Titel</span><input id="titel" maxlength="80" value="Test: Techniker kommt"></label>
-<label class="row"><span>Datum</span><input id="datum" type="date" required></label>
-<label class="row"><span>Ganztägig</span><input id="ganz" type="checkbox"></label>
-<label class="row" data-zeit><span>Uhrzeit</span><input id="zeit" type="time" value="09:00" required></label>
-<label class="row" data-zeit><span>Dauer</span><select id="dauer"><option value="30">30 Minuten</option><option value="60" selected>1 Stunde</option><option value="120">2 Stunden</option><option value="240">4 Stunden</option></select></label>
-<label class="row"><span>Erinnerung</span><select id="erin"><option value="">keine</option><option value="60">1 Stunde vorher</option><option value="1440" selected>1 Tag vorher</option></select></label>
-</div>
-<h2>Bei welchem Knopf fragt das iPhone nach dem Kalender?</h2>
-<button data-w="1">1 · Ein Termin</button>
-<button data-w="2">2 · Ein Termin, andere Form</button>
-<button data-w="3">3 · Termin und Hinweis am Vortag<small>Zwei Einträge auf einmal</small></button>
+<h1>Mitteilungs-Test</h1><p class="m" id="lage"></p>
+<button id="ein">1 · Mitteilungen einschalten</button>
+<button id="kop" disabled>2 · Code kopieren</button>
+<p class="m">Den Code danach im Chat einfügen. Er gilt nur für diese Testseite.</p>
+<button id="zahl">3 · Rote Zahl 3 anzeigen</button>
 <p id="info" role="status"></p>
-<p class="m">Alles hier ist erfunden und kann im Kalender wieder gelöscht werden.</p>
+<p class="m">Die rote Zahl verschwindet, wenn du die Test-App neu öffnest.</p>
 <script>
-const $ = s => document.querySelector(s), z = n => String(n).padStart(2, '0'), info = t => $('#info').textContent = t;
-const app = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
-$('#lage').textContent = app ? '✓ Vom Home-Bildschirm geöffnet' : 'Bitte vom Home-Bildschirm öffnen.';
-const tag = d => d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()), plus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-const utc = d => d.toISOString().replace(/[-:]|\.\d+/g, '');
-const q = s => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
-{ const d = plus(new Date(), 14); $('#datum').value = d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); }
-$('#ganz').onchange = () => document.querySelectorAll('[data-zeit]').forEach(r => r.hidden = $('#ganz').checked);
-/* Ganztaegig beginnt um 0 Uhr: "1 Tag vorher" = Vortag 9 Uhr, "1 Stunde vorher" = 23 Uhr am Vortag */
-function eintrag(titel, d, ganz, dauer, erin, nr){
-  const tr = ganz && erin === '1440' ? '-PT15H' : erin ? '-PT' + erin + 'M' : '';
-  return ['BEGIN:VEVENT', 'UID:' + Date.now() + '-' + nr + '@kalendertest', 'DTSTAMP:' + utc(new Date()),
-    ...(ganz ? ['DTSTART;VALUE=DATE:' + tag(d), 'DTEND;VALUE=DATE:' + tag(plus(d, 1)), 'TRANSP:TRANSPARENT'] : ['DTSTART:' + utc(d), 'DTEND:' + utc(new Date(+d + dauer * 60000))]),
-    'SUMMARY:' + q(titel), ...(tr ? ['BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + q(titel), 'TRIGGER:' + tr, 'END:VALARM'] : []), 'END:VEVENT'];
-}
-function bauen(w){
-  const t = $('#titel').value.trim(), dt = $('#datum').value, ganz = $('#ganz').checked, zt = $('#zeit').value;
-  if(!t) return info('Bitte einen Titel eingeben.'), null;
-  if(!dt) return info('Bitte ein Datum wählen.'), null;
-  if(!ganz && !zt) return info('Bitte eine Uhrzeit wählen.'), null;
-  const [j, m, g] = dt.split('-').map(Number), [h, mi] = ganz ? [0, 0] : zt.split(':').map(Number), d = new Date(j, m - 1, g, h, mi);
-  const e = eintrag(t, d, ganz, Number($('#dauer').value), $('#erin').value, 1);
-  if(w === '3') e.push(...eintrag('Morgen: ' + t, plus(d, -1), true, 0, '', 2));
-  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Kalender-Test//DE', 'CALSCALE:GREGORIAN', ...(w === '2' ? [] : ['METHOD:PUBLISH']), ...e, 'END:VCALENDAR', ''].join('\r\n');
-}
-document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { info(''); const ics = bauen(b.dataset.w); if(ics) location.href = URL.createObjectURL(new Blob([ics], {type: 'text/calendar;charset=utf-8'})); });
+const PUB = 'BHcL5B9abvwbxstzU4F-hLzt17yDLyRmHp-IvSpn7NKBTfix9LSF96EDPdgYzn5cbVnxVM-62WKve22vT0BJhd8';
+const $ = s => document.querySelector(s), info = t => $('#info').textContent = t;
+const app = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches, geht = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+$('#lage').textContent = !app ? 'Bitte vom Home-Bildschirm öffnen.' : geht ? '✓ Vom Home-Bildschirm geöffnet' : 'Dieses Gerät kann keine Mitteilungen empfangen.';
+$('#ein').disabled = !geht;
+const bytes = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+let abo = null; const setze = s => { abo = s; $('#kop').disabled = !s; };
+async function leeren(){ if(document.visibilityState !== 'visible') return; try{ await caches.delete('vapp-push'); if(navigator.clearAppBadge) await navigator.clearAppBadge(); }catch(e){} }
+if(geht) navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(() => navigator.serviceWorker.ready).then(async r => { r.update().catch(() => {}); const s = await r.pushManager.getSubscription(); if(s){ setze(s); info('Eingeschaltet.'); } }).catch(e => info('Fehler: ' + e.message));
+document.addEventListener('visibilitychange', leeren); leeren();
+$('#ein').onclick = async () => { try{
+  const e = await Notification.requestPermission(); if(e !== 'granted') return info('Nicht erlaubt (' + e + ').');
+  const pm = (await navigator.serviceWorker.ready).pushManager, alt = await pm.getSubscription(); if(alt) await alt.unsubscribe();
+  setze(await pm.subscribe({userVisibleOnly: true, applicationServerKey: bytes(PUB)})); info('Eingeschaltet. Jetzt Knopf 2.');
+}catch(e){ info('Fehler: ' + e.message); } };
+$('#kop').onclick = async () => { const j = abo.toJSON(), t = JSON.stringify({endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth});
+  try{ await navigator.clipboard.writeText(t); info('Kopiert. Jetzt im Chat einfügen.'); }catch(e){ info('Kopieren ging nicht: ' + e.message); } };
+$('#zahl').onclick = async () => { try{ if(!navigator.setAppBadge) return info('Die rote Zahl wird hier nicht unterstützt.'); await navigator.setAppBadge(3); info('Geh zum Home-Bildschirm: Steht am Symbol eine 3?'); }catch(e){ info('Fehler: ' + e.message); } };
 </script></body></html>
